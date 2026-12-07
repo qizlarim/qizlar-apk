@@ -22,6 +22,11 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
       - name: Create project files
         run: |
           mkdir -p app/src/main/java/site/qizlar/app app/src/main/res/layout app/src/main/res/values
@@ -29,6 +34,11 @@ jobs:
           cat << 'EOF' > settings.gradle
           rootProject.name = "QizlarSite"
           include ':app'
+          EOF
+
+          cat << 'EOF' > gradle.properties
+          org.gradle.jvmargs=-Xmx2048m
+          android.useAndroidX=true
           EOF
 
           cat << 'EOF' > build.gradle
@@ -100,7 +110,7 @@ jobs:
               android:layout_height="match_parent">
 
               <WebView
-                  android:id="@+id/webview"
+                  android:id="@+id="@+id/webview"
                   android:layout_width="match_parent"
                   android:layout_height="match_parent" />
 
@@ -144,7 +154,6 @@ jobs:
           package site.qizlar.app;
 
           import android.Manifest;
-          import android.app.Activity;
           import android.content.Intent;
           import android.content.pm.PackageManager;
           import android.net.Uri;
@@ -298,7 +307,9 @@ jobs:
           EOF
 
       - name: Build Debug APK
-        run: gradle assembleDebug --no-daemon
+        run: |
+          gradle wrapper --gradle-version 8.7 --no-daemon
+          ./gradlew assembleDebug --no-daemon
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
