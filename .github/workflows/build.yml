@@ -22,14 +22,9 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.7'
-
-      - name: Create project files
+      - name: Create project and Gradle wrapper
         run: |
-          mkdir -p app/src/main/java/site/qizlar/app app/src/main/res/layout app/src/main/res/values
+          mkdir -p app/src/main/java/site/qizlar/app app/src/main/res/layout app/src/main/res/values gradle/wrapper
 
           cat << 'EOF' > settings.gradle
           rootProject.name = "QizlarSite"
@@ -40,6 +35,18 @@ jobs:
           org.gradle.jvmargs=-Xmx2048m
           android.useAndroidX=true
           EOF
+
+          cat << 'EOF' > gradle/wrapper/gradle-wrapper.properties
+          distributionBase=GRADLE_USER_HOME
+          distributionPath=wrapper/dists
+          distributionUrl=https\://services.gradle.org/distributions/gradle-8.7-bin.zip
+          zipStoreBase=GRADLE_USER_HOME
+          zipStorePath=wrapper/dists
+          EOF
+
+          curl -sL https://raw.githubusercontent.com/gradle/gradle/v8.7.0/gradlew -o gradlew
+          curl -sL https://raw.githubusercontent.com/gradle/gradle/v8.7.0/gradle/wrapper/gradle-wrapper.jar -o gradle/wrapper/gradle-wrapper.jar
+          chmod +x gradlew
 
           cat << 'EOF' > build.gradle
           buildscript {
@@ -307,9 +314,7 @@ jobs:
           EOF
 
       - name: Build Debug APK
-        run: |
-          gradle wrapper --gradle-version 8.7 --no-daemon
-          ./gradlew assembleDebug --no-daemon
+        run: ./gradlew assembleDebug --no-daemon
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
